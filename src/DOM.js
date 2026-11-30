@@ -5,6 +5,11 @@
   Считаем, что всегда передается тег, допускающий вставку текста в качестве своего содержимого (P, DIV, I и пр.).
 */
 export function appendToBody(tag, content, count) {
+    for (let i = 0; i < count; i++) {
+        const element = document.createElement(tag);
+        element.textContent = content;
+        document.body.appendChild(element);
+    }
 }
 
 /*
@@ -15,6 +20,20 @@ export function appendToBody(tag, content, count) {
   Сформированное дерево верните в качестве результата работы функции.
 */
 export function generateTree(childrenCount, level) {
+    function createNode(depth) {
+        const div = document.createElement('div');
+        div.className = `item_${depth}`;
+        
+        if (depth < level) {
+            for (let i = 0; i < childrenCount; i++) {
+                div.appendChild(createNode(depth + 1));
+            }
+        }
+        
+        return div;
+    }
+    
+    return createNode(1);
 }
 
 /*
@@ -26,4 +45,22 @@ export function generateTree(childrenCount, level) {
   Сформированное дерево верните в качестве результата работы функции.
 */
 export function replaceNodes() {
+    const tree = generateTree(2, 3);
+    
+    // Находим все элементы с классом item_2
+    const nodesToReplace = tree.querySelectorAll('.item_2');
+    
+    // Заменяем каждый DIV.item_2 на SECTION
+    nodesToReplace.forEach(div => {
+        const section = document.createElement('section');
+        section.className = div.className; // сохраняем класс item_2
+        // Переносим всех детей из DIV в SECTION
+        while (div.firstChild) {
+            section.appendChild(div.firstChild);
+        }
+        // Заменяем DIV на SECTION в родителе
+        div.parentNode.replaceChild(section, div);
+    });
+    
+    return tree;
 }
